@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#e8eee2">
+  <title>小院修水路</title>
+  <link rel="icon" href="assets/spring.webp">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand" aria-label="小院修水路">
+        <span class="brand-mark" aria-hidden="true">✿</span>
+        <span>小院修水路</span>
+      </div>
+      <div class="top-actions" aria-label="小院工具">
+        <button id="help" class="icon-button" type="button" aria-label="玩法说明" title="玩法说明">
+          <span data-symbol="book" aria-hidden="true"></span><span class="sr">玩法</span>
+        </button>
+        <button id="sound" class="icon-button sound-button" type="button" aria-label="开启声音" title="切换声音">
+          <span data-symbol="sound" aria-hidden="true"></span><span class="sr">声音</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="game-main" aria-label="小院水路">
+      <section class="play-card" aria-labelledby="level-title">
+        <div class="play-heading">
+          <div class="level-heading">
+            <div class="eyebrow"><span class="live-dot" aria-hidden="true"></span><span id="level-counter">01 / 08</span></div>
+            <h1 id="level-title">第一口水</h1>
+          </div>
+          <div class="flower-status" aria-label="已浇花床">
+            <span class="flower-status-flower" aria-hidden="true">✿</span>
+            <span><b id="flower-count">0 / 1</b><small>花床</small></span>
+          </div>
+        </div>
+
+        <section class="plot" aria-label="庭院水路棋盘">
+          <div id="board-wrap">
+            <div id="board" aria-label="水路棋盘"></div>
+            <canvas id="flow" aria-hidden="true"></canvas>
+          </div>
+        </section>
+
+        <section id="wish-panel" class="wish-panel" aria-label="本局花愿" hidden>
+          <div class="wish-goal-row">
+            <span class="wish-kicker">花愿</span>
+            <p id="wish-goal"></p>
+          </div>
+          <div class="wish-order-row">
+            <span class="wish-kicker">花序</span>
+            <ol id="wish-order" aria-label="本局开花顺序"></ol>
+          </div>
+        </section>
+
+        <div class="message">
+          <span class="message-mark" aria-hidden="true">✧</span>
+          <span id="tip">从泉眼划过水渠，连到花床。</span>
+        </div>
+
+        <div class="actions" aria-label="当前水路操作">
+          <button id="next" class="next" type="button" hidden>下一关 →</button>
+          <button id="rest" class="rest" type="button" hidden>先收工</button>
+          <button class="primary" id="hint" type="button"><span data-symbol="bulb" aria-hidden="true"></span><span>给个提示</span></button>
+          <button id="undo" type="button"><span data-symbol="undo" aria-hidden="true"></span><span>退一步</span></button>
+          <button id="reset" type="button">重来</button>
+        </div>
+        <div id="status" class="sr" aria-live="polite" aria-atomic="true"></div>
+      </section>
+    </main>
+
+    <nav class="app-dock" aria-label="小院入口">
+      <button id="map" class="dock-button" type="button" aria-label="打开庭院地图">
+        <span data-symbol="map" aria-hidden="true"></span><b>地图</b>
+      </button>
+      <button id="journal-open" class="dock-button" type="button" aria-label="查看花印册">
+        <span data-symbol="book" aria-hidden="true"></span><b>花印册</b>
+      </button>
+      <button id="side-entry" class="dock-button side-entry" type="button" disabled title="通关主线第 2 关后开放" aria-label="双泉与石桥番外">
+        <span data-symbol="leaf" aria-hidden="true"></span><b>番外</b><span class="sr">双泉与石桥</span>
+      </button>
+    </nav>
+  </div>
+
+  <dialog id="map-dialog" aria-labelledby="map-title">
+    <div class="modal-head">
+      <h2 id="map-title">庭院地图</h2>
+      <button id="map-close" class="close-button" type="button" aria-label="关闭庭院地图">×</button>
+    </div>
+    <section class="map-group" aria-labelledby="main-map-title">
+      <h3 id="main-map-title">主线 · 八段水路</h3>
+      <div id="level-list"></div>
+    </section>
+    <section class="map-group wish-map-group" aria-labelledby="wish-map-title">
+      <div class="map-group-heading">
+        <h3 id="wish-map-title">花愿小题</h3>
+        <button id="wish-entry" class="wish-entry" type="button" disabled title="通关主线第 2 关后开放">
+          <span>去看看</span><span aria-hidden="true">›</span>
+        </button>
+      </div>
+      <div id="wish-list" aria-label="花愿小题列表"></div>
+    </section>
+    <section class="map-group side-map-group" aria-labelledby="side-map-title">
+      <h3 id="side-map-title">庭院番外</h3>
+      <p>双泉与石桥 · 五处支线</p>
+      <div id="side-list"></div>
+    </section>
+  </dialog>
+
+  <dialog id="journal-dialog" aria-labelledby="journal-title">
+    <div class="modal-head">
+      <h2 id="journal-title">小院花志</h2>
+      <button id="journal-close" class="close-button" type="button" aria-label="关闭花印册">×</button>
+    </div>
+    <section class="journal" aria-labelledby="garden-journal-title">
+      <div class="journal-top">
+        <span class="journal-icon" data-symbol="book" aria-hidden="true"></span>
+        <h2 id="garden-journal-title">本院花木</h2>
+      </div>
+      <figure class="bloom-art">
+        <img src="assets/blossoms.webp" alt="橙金色萱草的手绘植物图">
+        <figcaption><span>这一院的花</span><strong>萱草</strong></figcaption>
+      </figure>
+      <div class="journal-bottom">
+        <div class="collection-line"><span>主线修复</span><b id="collection-count">0 / 8</b></div>
+        <div class="progress" role="progressbar" aria-label="主线修复进度" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><i id="progress-fill"></i></div>
+        <div class="stats">
+          <div><span>本关花床</span><div id="flower-marks"></div></div>
+          <div><span>落渠次数</span><strong id="steps">0</strong></div>
+        </div>
+      </div>
+    </section>
+    <section class="stamp-section" aria-labelledby="stamp-title">
+      <div class="stamp-heading"><h3 id="stamp-title">主线花印</h3></div>
+      <p class="book-note">每修好一处水路，就留下一枚花印。</p>
+      <ol id="stamps" aria-label="八枚主线花印"></ol>
+    </section>
+    <section class="challenge-stamps" aria-labelledby="challenge-title">
+      <h3 id="challenge-title">巧思留印</h3>
+      <p id="special-stamp"></p>
+      <p id="turning-sluice-stamp"></p>
+    </section>
+    <section class="wish-stamps-section" aria-labelledby="wish-stamp-title">
+      <div class="stamp-heading"><h3 id="wish-stamp-title">花愿印</h3><span id="wish-collection-count">0 / 1</span></div>
+      <ol id="wish-stamps" aria-label="一枚花愿印"></ol>
+    </section>
+    <section class="side-stamps-section" aria-labelledby="side-stamps-title">
+      <div class="side-stamps-heading"><h3 id="side-stamps-title">番外花印</h3><span id="side-collection-count">0 / 5</span></div>
+      <ol id="side-stamps" aria-label="五枚番外花印"></ol>
+    </section>
+  </dialog>
+
+  <dialog id="rest-dialog" aria-labelledby="rest-title">
+    <div class="modal-head">
+      <h2 id="rest-title">今天的小院</h2>
+      <button id="rest-x" class="close-button" type="button" aria-label="关闭收工总结">×</button>
+    </div>
+    <p id="rest-summary" class="rest-summary">先修好一段水路，再来看看今天的花。</p>
+    <div class="rest-art" aria-hidden="true"><span>✿</span><span>✿</span><span>✿</span></div>
+    <button id="rest-close" class="primary rest-back" type="button">回到小院</button>
+  </dialog>
+
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <div class="modal-head">
+      <h2 id="help-title">怎样引水</h2>
+      <button id="help-close" class="close-button" type="button" aria-label="关闭玩法说明">×</button>
+    </div>
+    <div class="help-rows">
+      <div><i data-tile="S" aria-hidden="true"></i><p><b>从泉眼出发</b>按住泉眼，划过相邻的一格水渠，再到花床松手。也可以依次点三格。</p></div>
+      <div><i data-tile="K" aria-hidden="true"></i><p><b>对准管口</b>只连上下左右。遇到弯管，轻点转向，再接通水路。</p></div>
+      <div><i data-tile="F" aria-hidden="true"></i><p><b>给每一床花留水</b>通水后这三块牌会移走，露出下一层。断水时点“退一步”，换条路再试。</p></div>
+    </div>
+    <button id="help-done" class="primary help-done" type="button">回到小院</button>
+  </dialog>
+
+  <script src="art.js"></script>
+  <script src="levels.js"></script>
+  <script src="rules.js"></script>
+  <script src="vendor/canvas-confetti-1.9.4.browser.js"></script>
+  <script src="effects.js"></script>
+  <script src="journal.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
